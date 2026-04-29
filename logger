@@ -1,0 +1,71 @@
+local Players = game:GetService("Players")
+local TextChatService = game:GetService("TextChatService")
+
+local player = Players.LocalPlayer
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "ChatLogger"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 320, 0, 400)
+frame.Position = UDim2.new(0, 20, 0.5, -200)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+title.Text = "Chat Logger"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Parent = frame
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1, 0, 1, -30)
+list.Position = UDim2.new(0, 0, 0, 30)
+list.BackgroundTransparency = 1
+list.ScrollBarThickness = 6
+list.Parent = frame
+
+local layout = Instance.new("UIListLayout")
+layout.Parent = list
+
+local function add(msg)
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -10, 0, 20)
+	label.BackgroundTransparency = 1
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextColor3 = Color3.fromRGB(220, 220, 220)
+	label.Text = msg
+	label.Parent = list
+
+	task.wait()
+	list.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y)
+	list.CanvasPosition = Vector2.new(0, layout.AbsoluteContentSize.Y)
+end
+
+-- Chat hook
+if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+	TextChatService.MessageReceived:Connect(function(message)
+		local src = message.TextSource
+		if src then
+			local plr = Players:GetPlayerByUserId(src.UserId)
+			if plr then
+				add(plr.Name .. ": " .. message.Text)
+			end
+		end
+	end)
+else
+	for _, p in ipairs(Players:GetPlayers()) do
+		p.Chatted:Connect(function(m)
+			add(p.Name .. ": " .. m)
+		end)
+	end
+
+	Players.PlayerAdded:Connect(function(p)
+		p.Chatted:Connect(function(m)
+			add(p.Name .. ": " .. m)
+		end)
+	end)
+end
